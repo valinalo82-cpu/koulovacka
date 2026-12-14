@@ -257,7 +257,7 @@ function draw(now){
     ctx.fillStyle=['#2f9e5b','#25884d','#1b6e3d'][i];
     ctx.beginPath();ctx.moveTo(cx,ya-(i?8*s:0));
     ctx.lineTo(cx+wb,yb);
-    for(let k=0;k<=6;k++){const x=cx+wb-k*(2*wb/6);ctx.quadraticCurveTo(x-wb/6,yb+12*s,x-wb/3,yb)}
+    for(let k=0;k<6;k++){const x=cx+wb-k*(2*wb/6);ctx.quadraticCurveTo(x-wb/6,yb+12*s,x-wb/3,yb)}
     ctx.lineTo(cx-wb,yb);ctx.closePath();ctx.fill();
     // sníh na větvích
     ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();
