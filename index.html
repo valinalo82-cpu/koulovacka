@@ -61,7 +61,7 @@ ol small{display:block;font-weight:400;opacity:.75;font-size:13px}
     <div class="rules"><ul>
       <li><b>Podrž</b> prst nebo tlačítko myši. Kam ukazuješ, tam letí koule.</li>
       <li>Dokud držíš, <b>síla</b> stoupá a klesá. Pusť ve správnou chvíli.</li>
-      <li>Zpoza stromku vykukuje <b>skřítek</b> a věší nové ozdoby. Trefíš-li ho, ozdobu nepověsí a dostaneš <b>bonus 100 bodů = −3 s</b> z času.</li>
+      <li>Zpoza stromku pravidelně vykukuje <b>skřítek</b> a věší nové ozdoby. Chodí čím dál častěji a rychleji. Trefíš-li ho, ozdobu nepověsí a dostaneš <b>bonus 100 bodů = −3 s</b> z času.</li>
       <li>Vyhrává nejkratší výsledný čas.</li>
     </ul></div>
     <form id="fStart">
@@ -127,7 +127,9 @@ function slotPos(i){const sl=SLOTS[i];const y=G.top+sl.v*(G.base-G.top);const ha
 /* ---------- stav ---------- */
 let stars=[],flakes=[],balls=[],parts=[],texts=[];
 let orn=[];         // {slot,c,born,wob}
-let elf=null,nextElf=0;
+let elf=null,nextElf=0,elfN=0;
+const elfGap=n=>Math.max(1600,5000*Math.pow(.9,n));      // interval mezi příchody skřítka
+const elfSpd=n=>Math.min(3,1+n*.08);                    // zrychlení vykukování a pobytu
 let st='menu',t0=0,tNow=0,elfHits=0,throws=0,lastThrow=0;
 let aim={on:false,x:0,y:0,t:0};
 let playerName='';
@@ -143,7 +145,7 @@ function startGame(){
   orn=[];const idx=[...SLOTS.keys()].sort(()=>Math.random()-.5).slice(0,14);
   idx.forEach(i=>orn.push(mkOrn(i)));
   balls=[];parts=[];texts=[];elf=null;elfHits=0;throws=0;
-  t0=performance.now();nextElf=t0+rnd(2500,5000);
+  t0=performance.now();elfN=0;nextElf=t0+elfGap(0);
   st='play';show(null);$('hud').classList.remove('hide');$('hint').classList.remove('hide');
   setTimeout(()=>$('hint').classList.add('hide'),6000);
 }
@@ -182,14 +184,14 @@ function update(dt,now){
   }
   balls=balls.filter(b=>!b.dead&&b.y<H+40&&b.x>-60&&b.x<W+60&&b.life<6);
   // skřítek
-  if(!elf&&now>nextElf){const v=rnd(.45,.88);elf={side:Math.random()<.5?-1:1,v,k:0,state:'out',t:now,stay:rnd(1500,2400)}}
+  if(!elf&&now>nextElf){const v=rnd(.45,.88),sp=elfSpd(elfN);elf={side:Math.random()<.5?-1:1,v,k:0,state:'out',t:now,sp,stay:2000/sp};nextElf=now+elfGap(elfN);elfN++}
   if(elf){
-    if(elf.state==='out'){elf.k=Math.min(1,elf.k+dt*3);if(elf.k>=1){elf.state='wait';elf.t=now}}
+    if(elf.state==='out'){elf.k=Math.min(1,elf.k+dt*3*elf.sp);if(elf.k>=1){elf.state='wait';elf.t=now}}
     else if(elf.state==='wait'){if(now-elf.t>elf.stay){
       const free=[...SLOTS.keys()].filter(i=>!orn.some(o=>o.slot===i));
       if(free.length){const i=free[Math.floor(Math.random()*free.length)];orn.push(mkOrn(i));const p=slotPos(i);pop(p.x,p.y,['#f4c430','#fff'],10);say(p.x,p.y-G.R*1.5,'Hihi!','#9ef0b6');beep(520,.2,'triangle',.1,300)}
       elf.state='back'}}
-    else if(elf.state==='back'){elf.k-=dt*(elf.hit?4:3);if(elf.k<=0){elf=null;nextElf=now+rnd(3500,8000)}}
+    else if(elf.state==='back'){elf.k-=dt*(elf.hit?4:3)*elf.sp;if(elf.k<=0){elf=null}}
   }
   if(!orn.length)finish(now);
   $('hT').textContent=fmt(now-t0);$('hO').textContent=orn.length;$('hB').textContent=elfHits*BONUS_PTS;
