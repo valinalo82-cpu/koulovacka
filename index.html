@@ -41,6 +41,11 @@ ol .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700
 ol .t{font-weight:900;text-align:right}
 ol small{display:block;font-weight:400;opacity:.75;font-size:13px}
 .note{font-size:13px;opacity:.8}
+.share{display:flex;gap:14px;align-items:center;text-align:left;margin-top:14px;padding:12px;border-radius:14px;background:rgba(255,255,255,.07)}
+.share img{flex:none;width:132px;height:132px;border-radius:10px;background:#fff;padding:4px}
+.share p{margin:2px 0 6px;font-size:14px}
+button.sm{font-size:15px;min-height:44px;padding:8px 14px;margin:0}
+@media (max-width:360px){.share{flex-direction:column;text-align:center}}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
@@ -69,6 +74,14 @@ ol small{display:block;font-weight:400;opacity:.75;font-size:13px}
       <button type="submit">Hrát</button>
       <button type="button" class="alt" data-go="board">Žebříček</button>
     </form>
+    <div class="share">
+      <img src="qr.png" alt="QR kód na hru" width="132" height="132">
+      <div>
+        <b>Pozvi kamarády</b>
+        <p>Ať si naskenují QR kód a hrají s tebou o první místo.</p>
+        <button type="button" class="alt sm" id="copy">Kopírovat odkaz</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -343,6 +356,8 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 try{$('name').value=localStorage.getItem('vh_name')||''}catch(e){}
 $('fStart').addEventListener('submit',e=>{e.preventDefault();playerName=$('name').value.trim().slice(0,16)||'Anonym';try{localStorage.setItem('vh_name',playerName)}catch(_){}
   unlockAudio();startGame()});
+const GAME_URL='https://valinalo82-cpu.github.io/koulovacka/';
+$('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText(GAME_URL);b.textContent='Zkopírováno!'}catch(e){b.textContent=GAME_URL}setTimeout(()=>b.textContent='Kopírovat odkaz',2500)});
 $('again').addEventListener('click',()=>{unlockAudio();startGame()});
 
 /* ---------- konec a žebříček ---------- */
