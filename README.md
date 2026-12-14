@@ -5,6 +5,8 @@ Směr a sílu hodu určíš přidržením prstu nebo myši. Skřítek zpoza stro
 jeho zásah dává 100 bonusových bodů (−3 s z času). Hraje se na mobilu i počítači.
 
 ## Spuštění
+Adresa hry: https://valinalo82-cpu.github.io/koulovacka/ (QR kód je v souboru `qr-kod.png`).
+
 Hra je statická stránka (`index.html` + `config.js`), běží na GitHub Pages:
 Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)`.
 
