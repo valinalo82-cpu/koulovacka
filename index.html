@@ -140,10 +140,13 @@ function newFlake(any){return{x:Math.random()*(W||400),y:any?Math.random()*(H||7
 let ac=null;
 function beep(f,d,type='sine',vol=.15,slide=0){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),ac.currentTime+d);g.gain.value=vol;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
+let auuBuf=null,auuRaw=null;
+fetch('auu.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{auuRaw=b;decodeAuu()}).catch(()=>{});
+function decodeAuu(){if(!ac||!auuRaw||auuBuf)return;const raw=auuRaw.slice(0);try{ac.decodeAudioData(raw,b=>{auuBuf=b},()=>{})}catch(e){}}
 function ouch(){
-  // hlas skřítka "AUU" – přednostně řečí prohlížeče, jinak syntetizovaný hlas
-  try{const ss=window.speechSynthesis;if(ss&&window.SpeechSynthesisUtterance){ss.cancel();const u=new SpeechSynthesisUtterance('Auuu!');
-    const v=ss.getVoices().find(v=>/^cs/i.test(v.lang));if(v)u.voice=v;u.lang='cs-CZ';u.pitch=2;u.rate=1.25;u.volume=1;ss.speak(u);return}}catch(e){}
+  // výkřik skřítka "AUU"
+  if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});
+  if(ac&&auuBuf){try{const src=ac.createBufferSource(),g=ac.createGain();src.buffer=auuBuf;src.playbackRate.value=rnd(.95,1.1);g.gain.value=1;src.connect(g).connect(ac.destination);src.start();return}catch(e){}}
   ouchSynth();
 }
 function ouchSynth(){
@@ -153,7 +156,7 @@ function ouchSynth(){
   for(const [a,b,q] of [[850,350,6],[1250,750,8]]){const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(a,t);f.frequency.linearRampToValueAtTime(b,t+.3);o.connect(f).connect(out)}
   out.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}
 }
-function primeSpeech(){try{const ss=window.speechSynthesis;if(ss&&window.SpeechSynthesisUtterance){const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch(e){}}
+function unlockAudio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}}if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{});try{const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start()}catch(_){}decodeAuu()}}
 
 /* ---------- hra ---------- */
 function startGame(){
@@ -329,7 +332,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt,now
 
 /* ---------- ovládání ---------- */
 function pt(e){return{x:e.clientX,y:e.clientY}}
-cv.addEventListener('pointerdown',e=>{if(st!=='play')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=pt(e);aim={on:true,x:p.x,y:p.y,t:performance.now()}});
+cv.addEventListener('pointerdown',e=>{if(ac&&ac.state!=='running')unlockAudio();if(st!=='play')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=pt(e);aim={on:true,x:p.x,y:p.y,t:performance.now()}});
 cv.addEventListener('pointermove',e=>{if(!aim.on)return;const p=pt(e);aim.x=p.x;aim.y=p.y});
 const release=e=>{if(!aim.on)return;aim.on=false;if(st==='play')throwBall(performance.now())};
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',()=>{aim.on=false});
@@ -339,8 +342,8 @@ function show(id){for(const s of ['start','end','board'])$(s).classList.toggle('
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
 try{$('name').value=localStorage.getItem('vh_name')||''}catch(e){}
 $('fStart').addEventListener('submit',e=>{e.preventDefault();playerName=$('name').value.trim().slice(0,16)||'Anonym';try{localStorage.setItem('vh_name',playerName)}catch(_){}
-  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}}primeSpeech();startGame()});
-$('again').addEventListener('click',()=>{if(!ac){try{ac=new AudioContext()}catch(_){}}startGame()});
+  unlockAudio();startGame()});
+$('again').addEventListener('click',()=>{unlockAudio();startGame()});
 
 /* ---------- konec a žebříček ---------- */
 let lastEntry=null;
