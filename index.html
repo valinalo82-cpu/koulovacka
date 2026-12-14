@@ -140,6 +140,21 @@ function newFlake(any){return{x:Math.random()*(W||400),y:any?Math.random()*(H||7
 let ac=null;
 function beep(f,d,type='sine',vol=.15,slide=0){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),ac.currentTime+d);g.gain.value=vol;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
+function ouch(){
+  // hlas skřítka "AUU" – přednostně řečí prohlížeče, jinak syntetizovaný hlas
+  try{const ss=window.speechSynthesis;if(ss&&window.SpeechSynthesisUtterance){ss.cancel();const u=new SpeechSynthesisUtterance('Auuu!');
+    const v=ss.getVoices().find(v=>/^cs/i.test(v.lang));if(v)u.voice=v;u.lang='cs-CZ';u.pitch=2;u.rate=1.25;u.volume=1;ss.speak(u);return}}catch(e){}
+  ouchSynth();
+}
+function ouchSynth(){
+  if(!ac)return;try{const t=ac.currentTime,d=.7;
+  const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(620,t);o.frequency.linearRampToValueAtTime(760,t+.12);o.frequency.exponentialRampToValueAtTime(380,t+d);
+  const out=ac.createGain();out.gain.setValueAtTime(.001,t);out.gain.exponentialRampToValueAtTime(.5,t+.04);out.gain.setValueAtTime(.5,t+d*.6);out.gain.exponentialRampToValueAtTime(.001,t+d);
+  for(const [a,b,q] of [[850,350,6],[1250,750,8]]){const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(a,t);f.frequency.linearRampToValueAtTime(b,t+.3);o.connect(f).connect(out)}
+  out.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}
+}
+function primeSpeech(){try{const ss=window.speechSynthesis;if(ss&&window.SpeechSynthesisUtterance){const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch(e){}}
+
 /* ---------- hra ---------- */
 function startGame(){
   orn=[];const idx=[...SLOTS.keys()].sort(()=>Math.random()-.5).slice(0,14);
@@ -178,7 +193,7 @@ function update(dt,now){
     b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=G.g*dt;b.life+=dt;
     if(b.dead)continue;
     if(elf&&elf.state!=='back'&&elf.k>.35){const e=elfPos();if(Math.hypot(b.x-e.x,b.y-e.y)<G.R*1.9+b.r){
-      b.dead=1;elfHits++;elf.state='back';elf.hit=true;pop(e.x,e.y,['#fff','#e8f6ff'],22);say(e.x,e.y-G.R*2,'Au! +'+BONUS_PTS,'#f4c430');beep(880,.25,'square',.08,400);continue}}
+      b.dead=1;elfHits++;elf.state='back';elf.hit=true;pop(e.x,e.y,['#fff','#e8f6ff'],22);say(e.x,e.y-G.R*2,'AUU! +'+BONUS_PTS,'#f4c430');ouch();continue}}
     for(let i=0;i<orn.length;i++){const p=slotPos(orn[i].slot);if(Math.hypot(b.x-p.x,b.y-p.y)<G.R+b.r){
       b.dead=1;pop(p.x,p.y,orn[i].c);pop(b.x,b.y,['#fff','#dfefff'],8);orn.splice(i,1);beep(rnd(600,900),.15,'sine',.15,500);break}}
   }
@@ -324,7 +339,7 @@ function show(id){for(const s of ['start','end','board'])$(s).classList.toggle('
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
 try{$('name').value=localStorage.getItem('vh_name')||''}catch(e){}
 $('fStart').addEventListener('submit',e=>{e.preventDefault();playerName=$('name').value.trim().slice(0,16)||'Anonym';try{localStorage.setItem('vh_name',playerName)}catch(_){}
-  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}}startGame()});
+  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}}primeSpeech();startGame()});
 $('again').addEventListener('click',()=>{if(!ac){try{ac=new AudioContext()}catch(_){}}startGame()});
 
 /* ---------- konec a žebříček ---------- */
