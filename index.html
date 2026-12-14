@@ -61,7 +61,7 @@ ol small{display:block;font-weight:400;opacity:.75;font-size:13px}
     <div class="rules"><ul>
       <li><b>Podrž</b> prst nebo tlačítko myši. Kam ukazuješ, tam letí koule.</li>
       <li>Dokud držíš, <b>síla</b> stoupá a klesá. Pusť ve správnou chvíli.</li>
-      <li>Zpoza stromku pravidelně vykukuje <b>skřítek</b> a věší nové ozdoby. Chodí čím dál častěji a rychleji. Trefíš-li ho, ozdobu nepověsí a dostaneš <b>bonus 100 bodů = −3 s</b> z času.</li>
+      <li>Zpoza stromku pravidelně vykukuje <b>skřítek</b> a věší nové ozdoby. Trefíš-li ho, ozdobu nepověsí a dostaneš <b>bonus 100 bodů = −3 s</b> z času.</li>
       <li>Vyhrává nejkratší výsledný čas.</li>
     </ul></div>
     <form id="fStart">
@@ -128,8 +128,8 @@ function slotPos(i){const sl=SLOTS[i];const y=G.top+sl.v*(G.base-G.top);const ha
 let stars=[],flakes=[],balls=[],parts=[],texts=[];
 let orn=[];         // {slot,c,born,wob}
 let elf=null,nextElf=0,elfN=0;
-const elfGap=n=>Math.max(1600,5000*Math.pow(.9,n));      // interval mezi příchody skřítka
-const elfSpd=n=>Math.min(3,1+n*.08);                    // zrychlení vykukování a pobytu
+const elfGap=n=>5000;   // skřítek přichází pravidelně každých 5 s
+const elfSpd=n=>1;      // stálé tempo vykukování
 let st='menu',t0=0,tNow=0,elfHits=0,throws=0,lastThrow=0;
 let aim={on:false,x:0,y:0,t:0};
 let playerName='';
